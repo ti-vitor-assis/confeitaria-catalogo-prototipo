@@ -1,0 +1,11 @@
+{
+    "name": "Doce Ateliê · Cardápio (protótipo)",
+    "short_name": "Doce Ateliê",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#FBF8FD",
+    "theme_color": "#FBF8FD",
+    "icons": [
+        { "src": "icones/icone.svg", "sizes": "any", "type": "image/svg+xml" }
+    ]
+}
