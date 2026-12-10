@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#FBF8FD" />
+    <meta name="theme-color" content="#F6EEDF" />
     <meta name="color-scheme" content="light" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Formigando Delícias · Protótipo do cardápio</title>
-    <!-- Ícone: cupcake sobre lavanda -->
+    <!-- Ícone: formiga provisória sobre chocolate (troca pelo logo da loja quando chegar o arquivo) -->
     <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icones/icone.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="estilo.css" />
 </head>
 <body>
-    <div class="faixa"><b class="faixa-prototipo">Protótipo <span>✦</span> </b><b id="faixaStatus"></b> <span>✦</span> <b id="faixaMinimo"></b> <span>✦</span> <span id="faixaEntrega">Delivery</span></div>
+    <div class="faixa"><b class="faixa-prototipo">Protótipo<span>●</span></b><b id="faixaStatus"></b><span>●</span><b id="faixaMinimo"></b><span>●</span><b id="faixaEntrega">Delivery</b></div>
 
     <header class="topo">
         <div class="topo-conteudo">
@@ -25,12 +25,11 @@
                 <button type="button" class="icone-botao so-celular" id="btnMenu" aria-label="Abrir menu">
                     <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
                 </button>
-                <nav class="menu-desktop" id="menuDesktop" aria-label="Categorias"></nav>
+                <a href="#/" class="logo" aria-label="Início">
+                    <span class="logo-textos"><span class="logo-marca" data-loja-marca="0">Formigando</span><span class="logo-sub logo-delicias" data-loja-marca="1">Delícias</span></span>
+                </a>
+                <nav class="menu-desktop" id="menuDesktop" aria-label="Seções"></nav>
             </div>
-            <a href="#/" class="logo" aria-label="Início">
-                <span class="logo-marca" data-loja-nome>Formigando Delícias</span>
-                <span class="logo-sub" data-loja-sub>Confeitaria delivery</span>
-            </a>
             <div class="topo-direita">
                 <button type="button" class="icone-botao" id="btnBusca" aria-label="Buscar">
                     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
@@ -39,6 +38,7 @@
                     <svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
                     <span id="contadorSacola" class="contador" hidden>0</span>
                 </a>
+                <a href="#/c/todos" class="botao-pedir">Pedir agora</a>
             </div>
         </div>
         <form id="formBusca" class="painel-busca" role="search" hidden>
@@ -72,8 +72,9 @@
             <div><span class="sobretitulo">Horário</span><p>Segunda a quarta, 14h às 21h. Quinta a sábado, 14h às 23h. Domingo fechado.</p></div>
             <div><span class="sobretitulo">Entrega</span><p id="rodapeEntrega"></p></div>
             <div><span class="sobretitulo">Pagamento</span><p id="rodapePagamento"></p></div>
+            <div><span class="sobretitulo">Encomendas</span><p id="rodapeEncomendas"></p></div>
         </div>
-        <div class="rodape-logo"><span class="logo-marca" data-loja-nome>Formigando Delícias</span><span class="logo-sub" data-loja-sub>Confeitaria delivery</span></div>
+        <div class="rodape-logo"><span class="logo-textos"><span class="logo-marca" data-loja-nome>Formigando Delícias</span><span class="logo-sub" data-loja-sub>Doceria artesanal</span></span></div>
     </footer>
 
     <div class="selo-prototipo">Protótipo · pedido de teste · nada é gravado</div>

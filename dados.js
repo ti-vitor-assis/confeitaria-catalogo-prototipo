@@ -13,7 +13,10 @@
 
 window.LOJA = {
     nome: "Formigando Delícias",
-    sub: "Confeitaria delivery",
+    sub: "Doceria artesanal · Itu/SP",   // como na bio do Instagram
+    instagram: "formigandodelicias",
+    // Como no logo dela: FORMIGANDO em cima, Delícias embaixo (o topo do site usa assim)
+    marca: ["Formigando", "Delícias"],
     frase: "Doces artesanais, feitos com qualidade e cuidado em cada detalhe.",
     cidade: "Itu/SP",
     // Vazio no protótipo de propósito: um teste não pode cair no WhatsApp da loja.
@@ -24,8 +27,9 @@ window.LOJA = {
     horarios: [null, ["14:00", "21:00"], ["14:00", "21:00"], ["14:00", "21:00"], ["14:00", "23:00"], ["14:00", "23:00"], ["14:00", "23:00"]],
     // Tempo para preparar um pedido de pronta-entrega (a confirmar com a loja)
     preparoMinutos: 40,
-    // Retirada no endereço da loja: a confirmar. Desligada, o pedido é só com entrega
-    retirada: false,
+    // A bio do Instagram diz "Encomendas • Retiradas". Endereço e horário de retirada: a confirmar
+    // (no protótipo, o endereço "vai pelo WhatsApp")
+    retirada: true,
     // Taxa de entrega por distância: [até km, valor] (a tabela da loja no InstaDelivery vai de R$ 6,50 a R$ 28,10)
     taxas: [[1, 6.5], [2, 7], [3, 7.7], [4, 9.9], [5, 11], [6, 12.5], [7, 14], [8, 16], [9, 18.1], [10, 19.8], [12, 22], [14, 24.8], [16, 28.1]],
     // Pagamento na entrega
@@ -36,6 +40,15 @@ window.LOJA = {
         credito: ["Cartão de crédito", "Maquininha na entrega"],
     },
 };
+
+// Encomendas por orçamento: os tipos que aparecem no Instagram da loja. Sem preço de propósito:
+// o pedido vira uma conversa no WhatsApp até a loja passar a tabela (e o prazo de cada um).
+window.ENCOMENDAS = [
+    { id: "caixa", nome: "Monte sua caixa", frase: "Brownies sortidos numa caixa pra presentear", desenho: "caixa-brownie" },
+    { id: "docinhos", nome: "Docinhos para festa", frase: "Brigadeiros e companhia, por cento", desenho: "brigadeiro" },
+    { id: "kits", nome: "Kits e presentes", frase: "Caixas com laço e tag escrita à mão", desenho: "caixa-presente" },
+    { id: "datas", nome: "Datas especiais", frase: "Páscoa, Dia das Mães, Natal", desenho: "kit-festa" },
+];
 
 window.CATEGORIAS = [
     { id: "brownies", nome: "Brownies artesanais", frase: "Os brownies da casa", cor: "var(--baunilha)", desenho: "brownie" },

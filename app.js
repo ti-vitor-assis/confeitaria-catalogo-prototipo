@@ -2,12 +2,14 @@
  * Protótipo navegável do cardápio digital da confeitaria.
  * Dados fixos (dados.js). Nada é gravado: o carrinho fica no navegador e o "pedido" só existe
  * nesta tela, para ver o fluxo (opções, agenda, taxa de entrega) e a mensagem do WhatsApp.
- * Base: o protótipo do catálogo da Y&B (mesmo visual Ateliê Pastel).
+ * Visual próprio da loja (creme, chocolate e caramelo; selos recortados; vitrine do dia):
+ * confeitaria-catalogo-digital/docs/referencias-site.md, direção "A com a energia da B".
  */
 (function () {
 const LOJA = window.LOJA;
 const PRODUTOS = window.PRODUTOS || [];
 const CATEGORIAS = window.CATEGORIAS || [];
+const ENCOMENDAS = window.ENCOMENDAS || [];
 const $ = (id) => document.getElementById(id);
 const conteudo = $("conteudo");
 
@@ -92,66 +94,78 @@ function etiquetaDe(p) {
     if (!produtoDisponivel(p)) return `<span class="card-etiqueta alerta">Esgotado hoje</span>`;
     const prontas = p.variacoes.filter((v) => !ehEncomenda(p, v));
     if (prontas.length && prontas.every((v) => v.estoque <= 1) && prontas.some((v) => v.estoque === 1)) return `<span class="card-etiqueta alerta">Últimas unidades</span>`;
-    if (p.maisVendido) return `<span class="card-etiqueta">Mais pedido</span>`;
     if (!prontas.length) return `<span class="card-etiqueta">Encomenda · ${textoAntecedencia(Math.min(...p.variacoes.map((v) => antecedencia(p, v))))}</span>`;
-    return `<span class="card-etiqueta">Pronta-entrega</span>`;
+    return `<span class="card-etiqueta">Sai em ~${LOJA.preparoMinutos} min</span>`;
 }
+const selo = (texto, grande) => `<span class="selo${grande ? " grande" : ""}">${esc(texto)}</span>`;
 function cartao(p) {
     const varios = new Set(precos(p)).size > 1;
     return `<a class="card${produtoDisponivel(p) ? "" : " esgotado"}" href="#/p/${p.id}">
-        <div class="card-fotos"><div class="carrossel"><div class="carrossel-faixa"><img src="${desenho(p.desenho)}" alt="${esc(p.nome)}" loading="lazy" draggable="false" /></div></div></div>
+        <div class="card-fotos">${p.maisVendido ? selo("+ pedido") : ""}<img src="${desenho(p.desenho)}" alt="${esc(p.nome)}" loading="lazy" draggable="false" /></div>
         <div class="card-info">
             ${etiquetaDe(p)}
             <span class="card-nome">${esc(p.nome)}</span>
-            <span class="card-preco">${varios ? `<small class="desde">a partir de</small> ` : ""}${moeda(precoDesde(p))}</span>
+            <span class="card-rodape">
+                <span class="card-preco">${varios ? `<small class="desde">a partir de</small> ` : ""}${moeda(precoDesde(p))}</span>
+                <span class="card-mais" aria-hidden="true">+</span>
+            </span>
         </div>
     </a>`;
 }
 
 // ---------- Início ----------
+// "Pra hoje" × "Encomenda" logo na entrada, a vitrine do dia com a data, as encomendas por orçamento
+// e como o pedido funciona (o cliente da Formigando chega pelo Instagram e fecha no WhatsApp).
+const dataDeHoje = () => new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 function telaInicio() {
     const situacao = situacaoLoja();
-    const maisPedidos = PRODUTOS.filter((p) => p.maisVendido && produtoDisponivel(p));
-    const prontaEntrega = PRODUTOS.filter((p) => p.variacoes.some((v) => !ehEncomenda(p, v) && v.estoque > 0));
-    const encomendas = PRODUTOS.filter((p) => p.variacoes.some((v) => ehEncomenda(p, v)));
+    const ordemVitrine = (a, b) => (produtoDisponivel(b) - produtoDisponivel(a)) || (!!b.maisVendido - !!a.maisVendido);
+    const vitrine = PRODUTOS.filter((p) => p.variacoes.some((v) => !ehEncomenda(p, v))).sort(ordemVitrine);
+    const sobEncomenda = PRODUTOS.filter((p) => p.variacoes.every((v) => ehEncomenda(p, v)));
+    const destaque = vitrine.find(produtoDisponivel) || PRODUTOS[0];
+    const cidade = LOJA.cidade.split("/")[0];
+    const orcamento = (e) => `Olá, ${LOJA.nome}! Queria um orçamento de: ${e.nome}. Pra quando: `;
     conteudo.innerHTML = `
         <section class="capa">
-            <a class="capa-foto" href="#/p/${(maisPedidos[0] || PRODUTOS[0]).id}"><img src="${desenho((maisPedidos[0] || PRODUTOS[0]).desenho)}" alt="${esc((maisPedidos[0] || PRODUTOS[0]).nome)}" /></a>
             <div class="capa-texto">
                 <span class="status-loja ${situacao.aberta ? "aberta" : ""}">${esc(situacao.texto)}</span>
-                <h1>Feito à mão, <em>direto na sua casa</em></h1>
-                <p>${esc(LOJA.frase)} Peça pelo cardápio e finalize pelo WhatsApp${LOJA.cidade ? `. Entrega em ${esc(LOJA.cidade.split("/")[0])}` : ""}.</p>
-                <a class="botao" href="#/c/todos">Ver o cardápio</a>
+                <h1>Brownie de verdade, <em>do forno pra sua casa.</em></h1>
+                <p>${esc(LOJA.frase)} Escolha aqui, confirme pelo WhatsApp e receba em ${esc(cidade)}${LOJA.retirada ? " ou retire com a gente" : ""}.</p>
+                <div class="caminhos">
+                    <a class="caminho principal" href="#/" data-rolar="vitrine"><b>Pra hoje</b><small>Pronto em ~${LOJA.preparoMinutos} min</small></a>
+                    <a class="caminho" href="#/" data-rolar="${ENCOMENDAS.length ? "encomendas" : "vitrine"}"><b>Encomenda</b><small>Caixas, festas e presentes</small></a>
+                </div>
             </div>
+            ${destaque ? `<a class="capa-foto" href="#/p/${destaque.id}">
+                ${destaque.maisVendido ? selo("o + pedido", true) : ""}
+                <img src="${desenho(destaque.desenho)}" alt="${esc(destaque.nome)}" />
+                <figcaption>${esc(destaque.nome)} · ${moeda(precoDesde(destaque))}</figcaption>
+            </a>` : ""}
         </section>
 
-        <section class="secao">
-            <div class="secao-titulo"><div><span class="sobretitulo">Cardápio</span><h2>Escolha por categoria</h2></div></div>
-            <div class="blocos">${CATEGORIAS.map((c) => `
-                <a class="bloco-cat" href="#/c/${c.id}" style="background:${c.cor}">
-                    <img src="${desenho(c.desenho)}" alt="" loading="lazy" />
-                    <span>${esc(c.nome)}<small>${esc(c.frase)}</small></span>
-                </a>`).join("")}
-                <a class="bloco-cat" href="#/c/todos" style="background:var(--agua)">
-                    <img src="${desenho("bolo-pote")}" alt="" loading="lazy" />
-                    <span>Tudo<small>O cardápio inteiro</small></span>
-                </a></div>
-        </section>
-
-        ${maisPedidos.length ? `<section class="secao">
-            <div class="secao-titulo"><div><span class="sobretitulo">Os queridinhos</span><h2>Mais pedidos</h2></div><a class="link-seta" href="#/c/todos">Ver tudo</a></div>
-            <div class="trilho">${maisPedidos.map(cartao).join("")}</div>
+        ${vitrine.length ? `<section class="secao" id="vitrine">
+            <div class="secao-titulo"><div><span class="vitrine-data">${esc(dataDeHoje())}</span><h2>Na vitrine hoje</h2></div><a class="link-seta" href="#/c/todos">Cardápio inteiro</a></div>
+            <div class="grade">${vitrine.map(cartao).join("")}${LOJA.instagram ? `<a class="card-convite" href="https://instagram.com/${esc(LOJA.instagram)}" target="_blank" rel="noopener"><b>Sabores da semana</b><small>Os recheados novos aparecem primeiro no Instagram.</small><span>@${esc(LOJA.instagram)}</span></a>` : ""}</div>
         </section>` : ""}
 
-        ${prontaEntrega.length ? `<section class="secao">
-            <div class="secao-titulo"><div><span class="sobretitulo">Sai em cerca de ${LOJA.preparoMinutos} min</span><h2>Pronta-entrega hoje</h2></div></div>
-            <div class="grade">${prontaEntrega.map(cartao).join("")}</div>
+        ${ENCOMENDAS.length ? `<section class="secao" id="encomendas">
+            <div class="secao-titulo"><div><span class="sobretitulo">Sob consulta · preço e prazo pelo WhatsApp</span><h2>Encomendas</h2></div></div>
+            <div class="encomendas">${ENCOMENDAS.map((e) => `
+                <a class="encomenda" target="_blank" rel="noopener" href="${linkWhats(orcamento(e))}">
+                    <img src="${desenho(e.desenho)}" alt="" loading="lazy" />
+                    <div><b>${esc(e.nome)}</b><small>${esc(e.frase)}</small><span>Pedir orçamento</span></div>
+                </a>`).join("")}</div>
+            ${sobEncomenda.length ? `<div class="trilho" style="margin-top:18px">${sobEncomenda.map(cartao).join("")}</div>` : ""}
         </section>` : ""}
 
-        ${encomendas.length ? `<section class="secao">
-            <div class="secao-titulo"><div><span class="sobretitulo">Agende com antecedência</span><h2>Sob encomenda</h2></div></div>
-            <div class="trilho">${encomendas.map(cartao).join("")}</div>
-        </section>` : ""}`;
+        <section class="secao" id="como">
+            <div class="secao-titulo"><div><span class="sobretitulo">Sem cadastro, sem aplicativo</span><h2>Como pedir</h2></div></div>
+            <div class="passos-pedido">
+                <div class="passo"><b>Escolha</b><span>Monte o pedido aqui no cardápio. Mínimo de ${moeda(LOJA.pedidoMinimo)}.</span></div>
+                <div class="passo"><b>Mande no WhatsApp</b><span>O pedido já vai escrito, com itens, endereço e pagamento.</span></div>
+                <div class="passo"><b>${LOJA.retirada ? "Receba ou retire" : "Receba"}</b><span>A gente confirma por lá. Pague com Pix, dinheiro ou cartão.</span></div>
+            </div>
+        </section>`;
 }
 
 // ---------- Lista: categoria ou busca ----------
@@ -305,7 +319,7 @@ function telaProduto(id) {
     conteudo.innerHTML = `
         <article class="produto">
             <div>
-                <div class="produto-galeria"><div class="carrossel"><div class="carrossel-faixa"><img src="${desenho(p.desenho)}" alt="${esc(p.nome)}" draggable="false" /></div></div></div>
+                <div class="produto-galeria">${p.maisVendido ? selo("+ pedido", true) : ""}<div class="carrossel"><div class="carrossel-faixa"><img src="${desenho(p.desenho)}" alt="${esc(p.nome)}" draggable="false" /></div></div></div>
             </div>
             <div class="produto-info">
                 <div class="migalha"><a href="#/">Início</a> / <a href="#/c/${p.categoria}">${esc(cat ? cat.nome : "Cardápio")}</a></div>
@@ -461,7 +475,7 @@ function telaFinalizar() {
                 </div>
                 <div class="etapa-form"><h2><span>02</span> ${LOJA.retirada ? "Retirada ou entrega" : "Entrega"}</h2>
                     <div class="escolhas">
-                        ${LOJA.retirada ? "" : "<!--"}<label class="escolha"><input type="radio" name="entrega" value="retirada" ${estado.entrega === "retirada" ? "checked" : ""} /><span><b>Retirar na loja</b><small>Sem custo. Avisamos quando estiver pronto.</small></span></label>${LOJA.retirada ? "" : "-->"}
+                        ${LOJA.retirada ? "" : "<!--"}<label class="escolha"><input type="radio" name="entrega" value="retirada" ${estado.entrega === "retirada" ? "checked" : ""} /><span><b>Retirar com a gente</b><small>Sem custo. O endereço vai pelo WhatsApp e avisamos quando estiver pronto.</small></span></label>${LOJA.retirada ? "" : "-->"}
                         <label class="escolha"><input type="radio" name="entrega" value="entrega" ${estado.entrega === "entrega" ? "checked" : ""} /><span><b>Receber em casa</b><small>Taxa pela distância, a partir de ${moeda(LOJA.taxas[0][1])}.</small></span></label>
                     </div>
                     ${estado.entrega === "entrega" ? `<br>
@@ -573,7 +587,7 @@ function mensagemWhatsApp(p) {
         ]),
         "",
         `Subtotal: ${moeda(p.subtotal)}`,
-        entrega ? `Entrega (${p.cliente.faixa}): ${moeda(p.taxaEntrega)}\nEndereço: ${p.cliente.endereco}` : "Retirada na loja: grátis",
+        entrega ? `Entrega (${p.cliente.faixa}): ${moeda(p.taxaEntrega)}\nEndereço: ${p.cliente.endereco}` : "Retirada: grátis (combinar o endereço por aqui)",
         `Pagamento: ${LOJA.pagamentos[p.cliente.pagamento][0]}`,
         `Total: ${moeda(p.total)}`,
     ];
@@ -613,16 +627,34 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharGave
 document.title = `${LOJA.nome} · Protótipo do cardápio`;
 document.querySelectorAll("[data-loja-nome]").forEach((el) => { el.textContent = LOJA.nome; });
 document.querySelectorAll("[data-loja-sub]").forEach((el) => { el.textContent = LOJA.sub; });
+document.querySelectorAll("[data-loja-marca]").forEach((el) => { el.textContent = (LOJA.marca || [LOJA.nome, LOJA.sub])[el.dataset.lojaMarca]; });
 $("faixaStatus").textContent = situacaoLoja().texto;
 $("faixaMinimo").textContent = `Pedido mínimo ${moeda(LOJA.pedidoMinimo)}`;
-$("faixaEntrega").textContent = LOJA.retirada ? "Entrega ou retirada" : "Delivery";
+$("faixaEntrega").textContent = `${LOJA.retirada ? "Entrega ou retirada" : "Entrega"} em ${LOJA.cidade.split("/")[0]}`;
 $("rodapeEntrega").textContent = LOJA.retirada
     ? "Retirada sem custo ou entrega com taxa pela distância."
     : `Entrega com taxa pela distância, a partir de ${moeda(LOJA.taxas[0][1])}. Pedido mínimo de ${moeda(LOJA.pedidoMinimo)}.`;
 $("rodapePagamento").textContent = `Pix, dinheiro ou cartão na ${LOJA.retirada ? "entrega ou na retirada" : "entrega"}.`;
-$("menuDesktop").innerHTML = CATEGORIAS.slice(0, 3).map((c) => `<a href="#/c/${c.id}">${esc(c.nome.split(" ")[0])}</a>`).join("");
+$("rodapeEncomendas").innerHTML = `Caixas, docinhos e kits sob consulta pelo WhatsApp.${LOJA.instagram ? ` Novidades no <a href="https://instagram.com/${esc(LOJA.instagram)}" target="_blank" rel="noopener">@${esc(LOJA.instagram)}</a>.` : ""}`;
+$("menuDesktop").innerHTML = `<a href="#/c/todos">Cardápio</a><a href="#/" data-rolar="vitrine">Hoje</a>${ENCOMENDAS.length ? `<a href="#/" data-rolar="encomendas">Encomendas</a>` : ""}<a href="#/" data-rolar="como">Como pedir</a>`;
 $("menuLista").innerHTML = CATEGORIAS.map((c) => `<a href="#/c/${c.id}" data-fechar>${esc(c.nome)} <small>${PRODUTOS.filter((p) => p.categoria === c.id).length}</small></a>`).join("")
-    + `<span class="sobretitulo">Atalhos</span><a class="menor" href="#/c/todos" data-fechar>Cardápio inteiro</a><a class="menor" href="#/sacola" data-fechar>Carrinho</a>`;
+    + `<span class="sobretitulo">Atalhos</span><a class="menor" href="#/" data-rolar="vitrine" data-fechar>Na vitrine hoje</a>${ENCOMENDAS.length ? `<a class="menor" href="#/" data-rolar="encomendas" data-fechar>Encomendas</a>` : ""}<a class="menor" href="#/" data-rolar="como" data-fechar>Como pedir</a><a class="menor" href="#/sacola" data-fechar>Carrinho</a>`;
+// Atalhos para seções do início ("Hoje", "Encomendas", "Como pedir"): vai para o início e rola até a seção
+let rolarPara = "";
+function rolarSecao() {
+    if (!rolarPara) return;
+    const alvo = $(rolarPara);
+    rolarPara = "";
+    if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-rolar]");
+    if (!link) return;
+    e.preventDefault();
+    rolarPara = link.dataset.rolar;
+    if ((location.hash.replace(/^#/, "") || "/") === "/") rolarSecao();
+    else location.hash = "#/";
+});
 $("btnMenu").addEventListener("click", () => abrirGaveta("menuLateral"));
 $("btnBusca").addEventListener("click", () => { $("formBusca").hidden = !$("formBusca").hidden; if (!$("formBusca").hidden) $("campoBusca").focus(); });
 $("formBusca").addEventListener("submit", (e) => {
@@ -646,6 +678,7 @@ function rota() {
     else if (h === "/pedido") telaPedido();
     else telaNaoEncontrada();
     window.scrollTo(0, 0);
+    rolarSecao();
 }
 window.addEventListener("hashchange", rota);
 atualizarContador();
