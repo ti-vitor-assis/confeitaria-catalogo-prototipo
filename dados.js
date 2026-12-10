@@ -35,9 +35,9 @@ window.LOJA = {
     // Pagamento na entrega
     pagamentos: {
         pix: ["Pix", "A chave vem pelo WhatsApp depois do pedido"],
-        dinheiro: ["Dinheiro", "Na entrega; diga se precisa de troco"],
-        debito: ["Cartão de débito", "Maquininha na entrega"],
-        credito: ["Cartão de crédito", "Maquininha na entrega"],
+        dinheiro: ["Dinheiro", "Diga se precisa de troco"],
+        debito: ["Cartão de débito", "Maquininha na entrega ou na retirada"],
+        credito: ["Cartão de crédito", "Maquininha na entrega ou na retirada"],
     },
 };
 

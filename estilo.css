@@ -126,7 +126,7 @@ img { display: block; max-width: 100%; }
 /* ---------- Capa ---------- */
 .capa { max-width: var(--largura); margin: 0 auto; padding: 26px 16px 0; display: grid; gap: 26px; }
 @media (min-width: 900px) { .capa { grid-template-columns: 1.05fr 1fr; gap: 56px; padding: 56px 28px 0; align-items: center; } }
-.capa-texto h1 { font-family: var(--serifa); font-weight: 700; font-size: clamp(42px, 7vw, 84px); line-height: .95; letter-spacing: -.035em; margin: 16px 0 16px; color: var(--chocolate); }
+.capa-texto h1 { font-family: var(--serifa); font-weight: 700; font-size: clamp(42px, 7vw, 84px); line-height: .95; letter-spacing: -.035em; margin: 16px 0 24px; color: var(--chocolate); }
 .capa-texto h1 em { font-style: italic; font-weight: 500; color: var(--tinta); }
 .capa-texto p { margin: 0 0 24px; max-width: 460px; color: var(--cinza); font-size: 16.5px; }
 .capa-foto { position: relative; display: block; border-radius: 28px; background: var(--foto); aspect-ratio: 1 / 1; border: 1.5px solid var(--chocolate); }
@@ -134,7 +134,7 @@ img { display: block; max-width: 100%; }
 .capa-foto:hover img { transform: scale(1.03) rotate(-1deg); }
 .capa-foto .selo { top: -18px; right: -6px; }
 .capa-foto figcaption { position: absolute; left: 14px; bottom: 14px; background: var(--papel); border: 1.5px solid var(--chocolate); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; }
-@media (max-width: 899px) { .capa-foto { order: -1; aspect-ratio: auto; height: clamp(230px, 46vh, 420px); } .capa-foto img { padding: 6%; } .capa-foto .selo { right: 8px; } }
+@media (max-width: 899px) { .capa-foto { order: -1; aspect-ratio: auto; height: clamp(190px, 30vh, 340px); } .capa-foto img { padding: 6%; } .capa-foto .selo { right: 8px; } }
 
 /* "Pra hoje" × "Encomenda" (a pergunta da entrada) */
 .caminhos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; }
@@ -186,7 +186,7 @@ img { display: block; max-width: 100%; }
 .card-mais { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--chocolate); color: var(--fundo); font-size: 20px; line-height: 1; }
 .card.esgotado .card-fotos img { opacity: .45; filter: grayscale(1); }
 .card.esgotado .card-mais { background: var(--cinza-claro); }
-@media (max-width: 560px) { .card-nome { font-size: 16px; } .card-info { padding: 10px 10px 12px; } }
+@media (max-width: 560px) { .card-nome { font-size: 16px; -webkit-line-clamp: 3; } .card-info { padding: 10px 10px 12px; } }
 
 /* ---------- Encomendas (orçamento pelo WhatsApp) ---------- */
 .encomendas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -266,7 +266,8 @@ img { display: block; max-width: 100%; }
 .opcao-item.bloqueado { opacity: .45; cursor: not-allowed; }
 .opcao-extra { font-family: var(--mono); font-size: 12.5px; color: var(--cinza); }
 .opcao-grupo.com-erro .opcoes-lista { border-color: var(--perigo); }
-.estoque-aviso { font-family: var(--mono); font-size: 12.5px; color: var(--aviso); margin-top: 10px; min-height: 18px; }
+.estoque-aviso { font-family: var(--mono); font-size: 12.5px; color: var(--aviso); margin-top: 10px; }
+.estoque-aviso:empty { display: none; }
 .acoes { display: grid; gap: 10px; margin-top: 20px; }
 .quantidade { display: inline-flex; align-items: center; border: 1.5px solid var(--chocolate); background: var(--papel); height: 52px; border-radius: 999px; overflow: hidden; }
 .quantidade button { width: 46px; height: 100%; border: 0; background: none; font-size: 19px; cursor: pointer; color: var(--chocolate); }
@@ -356,14 +357,16 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Rodapé chocolate com a formiga ---------- */
 .rodape { margin-top: 90px; background: var(--chocolate); color: var(--fundo); padding: 48px 16px 70px; }
+@media (min-width: 900px) { .rodape { padding: 56px 28px 70px; } }
 .rodape-colunas { max-width: var(--largura); margin: 0 auto; display: grid; gap: 24px; }
-@media (min-width: 760px) { .rodape-colunas { grid-template-columns: repeat(4, 1fr); padding: 0 12px; } }
+@media (min-width: 760px) { .rodape-colunas { grid-template-columns: repeat(4, 1fr); } }
 .rodape .sobretitulo { color: var(--caramelo); }
 .rodape p { margin: 8px 0 0; font-size: 14px; color: #EADBC6; }
 .rodape a { text-decoration: underline; text-decoration-color: var(--caramelo); text-underline-offset: 3px; }
-.rodape-logo { max-width: var(--largura); margin: 44px auto 0; padding: 26px 12px 0; border-top: 1px solid rgba(246, 238, 223, .2); display: flex; align-items: center; gap: 12px; }
+.rodape-logo { max-width: var(--largura); margin: 44px auto 0; padding-top: 26px; border-top: 1px solid rgba(246, 238, 223, .2); display: flex; align-items: center; gap: 12px; }
 .rodape-logo::before { content: ""; width: 64px; height: 48px; background: url("desenhos/formiga-clara.svg") no-repeat center / contain; }
-.rodape-logo .logo-marca { font-size: 34px; color: var(--fundo); }
+.rodape-logo .logo-textos { min-width: 0; }
+.rodape-logo .logo-marca { font-size: clamp(24px, 7.4vw, 34px); color: var(--fundo); white-space: normal; }
 .rodape-logo .logo-sub { color: var(--caramelo-claro); }
 
 .selo-prototipo { position: fixed; left: 12px; bottom: 12px; z-index: 70; background: var(--tinta); color: var(--fundo); font-family: var(--mono); font-size: 11px; padding: 6px 12px; border-radius: 999px; opacity: .94; pointer-events: none; }
@@ -387,3 +390,17 @@ img { display: block; max-width: 100%; }
 /* "Dúvidas? Fale com a gente" é secundário: separado do "Adicionar" e mais baixo */
 .acoes + .botao-whats { margin-top: 12px; min-height: 46px; font-weight: 500; }
 @media (max-width: 899px) { .acoes + .botao-whats { margin-top: 4px; } }
+
+/* Faixa: no celular fica só protótipo, status e mínimo (o resto cortava) */
+.so-pc { display: none; }
+@media (min-width: 640px) { .faixa .so-pc { display: inline; } }
+/* No celular, o cartão do Instagram ocupa a linha inteira e fica deitado */
+@media (max-width: 759px) {
+    .card-convite { grid-column: 1 / -1; grid-template-columns: auto 1fr; text-align: left; justify-items: start; align-items: center; gap: 2px 14px; padding: 16px 18px; }
+    .card-convite::before { grid-row: span 3; }
+}
+/* Rodapé no computador: mesma caixa do conteúdo (1240px com 28px de respiro) */
+@media (min-width: 900px) {
+    .rodape { padding-left: 0; padding-right: 0; }
+    .rodape-colunas, .rodape-logo { padding-left: 28px; padding-right: 28px; }
+}

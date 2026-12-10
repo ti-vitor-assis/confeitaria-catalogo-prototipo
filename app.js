@@ -192,27 +192,27 @@ function telaLista(categoria, termo) {
 
     conteudo.innerHTML = `
         <div class="lista-topo">
-            <span class="sobretitulo">${termo ? "Busca" : esc(LOJA.nome)}</span>
+            <span class="sobretitulo">${termo ? "Busca" : "Feito à mão em " + esc(LOJA.cidade.split("/")[0])}</span>
             <h1>${termo ? `“${esc(termo)}”` : cat ? esc(cat.nome) : "Cardápio"}</h1>
             <p>${lista.length} ${lista.length === 1 ? "item" : "itens"}${cat && !termo ? " · " + esc(cat.frase) : ""}</p>
         </div>
         <div class="filtros"><div class="filtros-conteudo">
-            <a class="pilula" href="#/c/todos" aria-pressed="${!cat && !termo}" style="display:inline-flex;align-items:center">Tudo</a>
+            ${CATEGORIAS.length > 1 ? `<a class="pilula" href="#/c/todos" aria-pressed="${!cat && !termo}" style="display:inline-flex;align-items:center">Tudo</a>
             ${CATEGORIAS.map((c) => `<a class="pilula" href="#/c/${c.id}" aria-pressed="${cat && cat.id === c.id && !termo}" style="display:inline-flex;align-items:center">${esc(c.nome)}</a>`).join("")}
-            <span class="divisor"></span>
+            <span class="divisor"></span>` : ""}
             <select id="selOrdem" aria-label="Ordenar">
                 <option value="cardapio" ${filtros.ordem === "cardapio" ? "selected" : ""}>Ordem do cardápio</option>
                 <option value="menor" ${filtros.ordem === "menor" ? "selected" : ""}>Menor preço</option>
                 <option value="maior" ${filtros.ordem === "maior" ? "selected" : ""}>Maior preço</option>
             </select>
-            <label><input type="checkbox" id="chkProntos" ${filtros.prontos ? "checked" : ""} /> Só pronta-entrega</label>
+            ${PRODUTOS.some((p) => p.variacoes.some((v) => ehEncomenda(p, v))) ? `<label><input type="checkbox" id="chkProntos" ${filtros.prontos ? "checked" : ""} /> Só pronta-entrega</label>` : ""}
         </div></div>
         <section class="secao" style="padding-top:28px">
             ${lista.length ? `<div class="grade">${lista.map(cartao).join("")}</div>`
-                : `<div class="vazio"><h2>Nada por aqui</h2><p>Tente outra palavra, ou fale com a gente no WhatsApp.</p></div>`}
+                : `<div class="vazio"><h2>Nada por aqui</h2><p>Tente outra palavra${ENCOMENDAS.length ? ", ou veja se dá pra fazer por encomenda" : ""}.</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><a class="botao" href="#/c/todos">Ver o cardápio</a>${ENCOMENDAS.length ? `<a class="botao botao-claro" href="#/" data-rolar="encomendas">Encomendas</a>` : ""}</p></div>`}
         </section>`;
     $("selOrdem").addEventListener("change", (e) => { filtros.ordem = e.target.value; telaLista(categoria, termo); });
-    $("chkProntos").addEventListener("change", (e) => { filtros.prontos = e.target.checked; telaLista(categoria, termo); });
+    $("chkProntos")?.addEventListener("change", (e) => { filtros.prontos = e.target.checked; telaLista(categoria, termo); });
 }
 
 // ---------- Produto ----------
@@ -279,7 +279,7 @@ function telaProduto(id) {
 
             <div class="opcao-grupo">
                 <div class="opcao-rotulo"><label for="obsItem">Alguma observação?</label></div>
-                <div class="campo" style="margin:0"><textarea id="obsItem" maxlength="200" placeholder="${p.tipo === "bolo" ? "Ex.: escrever “Feliz aniversário, Ana”" : "Ex.: sem nozes, embalar para presente"}">${esc(estado.obs)}</textarea></div>
+                <div class="campo" style="margin:0"><textarea id="obsItem" maxlength="200" placeholder="${p.tipo === "bolo" ? "Ex.: escrever “Feliz aniversário, Ana”" : "Ex.: embalar para presente"}">${esc(estado.obs)}</textarea></div>
             </div>
 
             <div class="acoes barra-compra">
@@ -628,8 +628,8 @@ document.title = `${LOJA.nome} · Protótipo do cardápio`;
 document.querySelectorAll("[data-loja-nome]").forEach((el) => { el.textContent = LOJA.nome; });
 document.querySelectorAll("[data-loja-sub]").forEach((el) => { el.textContent = LOJA.sub; });
 document.querySelectorAll("[data-loja-marca]").forEach((el) => { el.textContent = (LOJA.marca || [LOJA.nome, LOJA.sub])[el.dataset.lojaMarca]; });
-$("faixaStatus").textContent = situacaoLoja().texto;
-$("faixaMinimo").textContent = `Pedido mínimo ${moeda(LOJA.pedidoMinimo)}`;
+$("faixaStatus").textContent = situacaoLoja().texto.replace("Aberto agora · até", "Aberto até").replace("Fechado agora · abre", "Abre");
+$("faixaMinimo").textContent = `Mínimo ${moeda(LOJA.pedidoMinimo)}`;
 $("faixaEntrega").textContent = `${LOJA.retirada ? "Entrega ou retirada" : "Entrega"} em ${LOJA.cidade.split("/")[0]}`;
 $("rodapeEntrega").textContent = LOJA.retirada
     ? "Retirada sem custo ou entrega com taxa pela distância."
@@ -668,6 +668,7 @@ $("formBusca").addEventListener("submit", (e) => {
 // ---------- Rotas ----------
 function rota() {
     fecharGavetas();
+    atualizarContador();
     const h = location.hash.replace(/^#/, "") || "/";
     if (h === "/") telaInicio();
     else if (h.startsWith("/c/")) telaLista(h.slice(3));
