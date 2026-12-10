@@ -383,3 +383,7 @@ img { display: block; max-width: 100%; }
 .card-convite span { font-family: var(--mono); font-size: 12.5px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--caramelo); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .secao-titulo { flex-wrap: wrap; }
 .vitrine-data { white-space: nowrap; }
+
+/* "Dúvidas? Fale com a gente" é secundário: separado do "Adicionar" e mais baixo */
+.acoes + .botao-whats { margin-top: 12px; min-height: 46px; font-weight: 500; }
+@media (max-width: 899px) { .acoes + .botao-whats { margin-top: 4px; } }
