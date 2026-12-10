@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#FBF8FD" />
     <meta name="color-scheme" content="light" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Doce Ateliê · Protótipo do cardápio</title>
+    <title>Formigando Delícias · Protótipo do cardápio</title>
     <!-- Ícone: cupcake sobre lavanda -->
     <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icones/icone.svg" />
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="estilo.css" />
 </head>
 <body>
-    <div class="faixa"><b class="faixa-prototipo">Protótipo <span>✦</span> </b><b id="faixaStatus"></b> <span>✦</span> <b id="faixaMinimo"></b> <span>✦</span> Entrega ou retirada</div>
+    <div class="faixa"><b class="faixa-prototipo">Protótipo <span>✦</span> </b><b id="faixaStatus"></b> <span>✦</span> <b id="faixaMinimo"></b> <span>✦</span> <span id="faixaEntrega">Delivery</span></div>
 
     <header class="topo">
         <div class="topo-conteudo">
@@ -28,8 +28,8 @@
                 <nav class="menu-desktop" id="menuDesktop" aria-label="Categorias"></nav>
             </div>
             <a href="#/" class="logo" aria-label="Início">
-                <span class="logo-marca" data-loja-nome>Doce Ateliê</span>
-                <span class="logo-sub" data-loja-sub>Confeitaria</span>
+                <span class="logo-marca" data-loja-nome>Formigando Delícias</span>
+                <span class="logo-sub" data-loja-sub>Confeitaria delivery</span>
             </a>
             <div class="topo-direita">
                 <button type="button" class="icone-botao" id="btnBusca" aria-label="Buscar">
@@ -42,7 +42,7 @@
             </div>
         </div>
         <form id="formBusca" class="painel-busca" role="search" hidden>
-            <input id="campoBusca" type="search" placeholder="O que você procura? Ex.: brownie nozes, bolo ninho" autocomplete="off" aria-label="Buscar no cardápio" />
+            <input id="campoBusca" type="search" placeholder="O que você procura? Ex.: brownie nozes" autocomplete="off" aria-label="Buscar no cardápio" />
             <button type="submit" class="link-seta">Buscar</button>
         </form>
     </header>
@@ -51,7 +51,7 @@
     <div id="menuLateral" class="gaveta gaveta-esquerda" hidden>
         <div class="gaveta-fundo" data-fechar></div>
         <aside class="gaveta-painel" aria-label="Menu">
-            <div class="gaveta-topo"><span class="logo-marca pequena" data-loja-nome>Doce Ateliê</span><button type="button" class="icone-botao" data-fechar aria-label="Fechar">✕</button></div>
+            <div class="gaveta-topo"><span class="logo-marca pequena" data-loja-nome>Formigando Delícias</span><button type="button" class="icone-botao" data-fechar aria-label="Fechar">✕</button></div>
             <nav class="menu-lista" id="menuLista"></nav>
         </aside>
     </div>
@@ -70,13 +70,13 @@
     <footer class="rodape">
         <div class="rodape-colunas">
             <div><span class="sobretitulo">Horário</span><p>Segunda a quarta, 14h às 21h. Quinta a sábado, 14h às 23h. Domingo fechado.</p></div>
-            <div><span class="sobretitulo">Entrega</span><p>Retirada sem custo ou entrega com taxa pela distância. Encomendas com data e hora marcadas.</p></div>
-            <div><span class="sobretitulo">Pagamento</span><p>Pix, dinheiro ou cartão na entrega ou na retirada.</p></div>
+            <div><span class="sobretitulo">Entrega</span><p id="rodapeEntrega"></p></div>
+            <div><span class="sobretitulo">Pagamento</span><p id="rodapePagamento"></p></div>
         </div>
-        <div class="rodape-logo"><span class="logo-marca" data-loja-nome>Doce Ateliê</span><span class="logo-sub" data-loja-sub>Confeitaria</span></div>
+        <div class="rodape-logo"><span class="logo-marca" data-loja-nome>Formigando Delícias</span><span class="logo-sub" data-loja-sub>Confeitaria delivery</span></div>
     </footer>
 
-    <div class="selo-prototipo">Protótipo · loja fictícia · nada é gravado</div>
+    <div class="selo-prototipo">Protótipo · pedido de teste · nada é gravado</div>
 
     <script src="dados.js"></script>
     <script src="app.js"></script>

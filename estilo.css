@@ -79,7 +79,9 @@ img { display: block; max-width: 100%; }
 @media (min-width: 900px) { .menu-desktop { display: flex; } .topo-conteudo { height: 84px; padding: 0 32px; } }
 
 .logo { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.logo-marca { font-family: var(--serifa); font-weight: 600; font-size: 34px; letter-spacing: -.01em; }
+.logo-marca { font-family: var(--serifa); font-weight: 600; font-size: 34px; letter-spacing: -.01em; white-space: nowrap; }
+/* Nome comprido (Formigando Delícias) cabe numa linha no celular */
+@media (max-width: 560px) { .topo .logo-marca { font-size: clamp(18px, 5.6vw, 26px); } .topo .logo-sub { letter-spacing: .3em; } }
 .logo-marca.pequena { font-size: 26px; }
 .logo-sub { font-size: 9.5px; letter-spacing: .42em; text-transform: uppercase; margin-top: 4px; padding-left: .42em; color: var(--cinza); }
 @media (min-width: 900px) { .logo-marca { font-size: 40px; } }

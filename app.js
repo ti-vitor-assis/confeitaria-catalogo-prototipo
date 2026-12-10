@@ -116,11 +116,11 @@ function telaInicio() {
     const encomendas = PRODUTOS.filter((p) => p.variacoes.some((v) => ehEncomenda(p, v)));
     conteudo.innerHTML = `
         <section class="capa">
-            <a class="capa-foto" href="#/p/bolo-aniversario"><img src="${desenho("bolo-festa")}" alt="Bolo de aniversário" /></a>
+            <a class="capa-foto" href="#/p/${(maisPedidos[0] || PRODUTOS[0]).id}"><img src="${desenho((maisPedidos[0] || PRODUTOS[0]).desenho)}" alt="${esc((maisPedidos[0] || PRODUTOS[0]).nome)}" /></a>
             <div class="capa-texto">
                 <span class="status-loja ${situacao.aberta ? "aberta" : ""}">${esc(situacao.texto)}</span>
-                <h1>Feito à mão, <em>do seu jeito</em></h1>
-                <p>Brownies, bolos, docinhos e tortas. Peça o que está pronto hoje ou agende a sua encomenda, e finalize pelo WhatsApp.</p>
+                <h1>Feito à mão, <em>direto na sua casa</em></h1>
+                <p>${esc(LOJA.frase)} Peça pelo cardápio e finalize pelo WhatsApp${LOJA.cidade ? `. Entrega em ${esc(LOJA.cidade.split("/")[0])}` : ""}.</p>
                 <a class="botao" href="#/c/todos">Ver o cardápio</a>
             </div>
         </section>
@@ -138,20 +138,20 @@ function telaInicio() {
                 </a></div>
         </section>
 
-        <section class="secao">
+        ${maisPedidos.length ? `<section class="secao">
             <div class="secao-titulo"><div><span class="sobretitulo">Os queridinhos</span><h2>Mais pedidos</h2></div><a class="link-seta" href="#/c/todos">Ver tudo</a></div>
             <div class="trilho">${maisPedidos.map(cartao).join("")}</div>
-        </section>
+        </section>` : ""}
 
-        <section class="secao">
+        ${prontaEntrega.length ? `<section class="secao">
             <div class="secao-titulo"><div><span class="sobretitulo">Sai em cerca de ${LOJA.preparoMinutos} min</span><h2>Pronta-entrega hoje</h2></div></div>
             <div class="grade">${prontaEntrega.map(cartao).join("")}</div>
-        </section>
+        </section>` : ""}
 
-        <section class="secao">
+        ${encomendas.length ? `<section class="secao">
             <div class="secao-titulo"><div><span class="sobretitulo">Agende com antecedência</span><h2>Sob encomenda</h2></div></div>
             <div class="trilho">${encomendas.map(cartao).join("")}</div>
-        </section>`;
+        </section>` : ""}`;
 }
 
 // ---------- Lista: categoria ou busca ----------
@@ -195,7 +195,7 @@ function telaLista(categoria, termo) {
         </div></div>
         <section class="secao" style="padding-top:28px">
             ${lista.length ? `<div class="grade">${lista.map(cartao).join("")}</div>`
-                : `<div class="vazio"><h2>Nada por aqui</h2><p>Tente outra palavra, ou fale com a gente no WhatsApp: fazemos sob encomenda.</p></div>`}
+                : `<div class="vazio"><h2>Nada por aqui</h2><p>Tente outra palavra, ou fale com a gente no WhatsApp.</p></div>`}
         </section>`;
     $("selOrdem").addEventListener("change", (e) => { filtros.ordem = e.target.value; telaLista(categoria, termo); });
     $("chkProntos").addEventListener("change", (e) => { filtros.prontos = e.target.checked; telaLista(categoria, termo); });
@@ -312,16 +312,16 @@ function telaProduto(id) {
                 ${p.maisVendido ? `<span class="sobretitulo">Mais pedido</span>` : ""}
                 <h1>${esc(p.nome)}</h1>
                 <div class="produto-preco" id="precoAtual"></div>
-                <div class="produto-pagamento">Pix, dinheiro ou cartão na entrega ou retirada</div>
+                <div class="produto-pagamento">Pix, dinheiro ou cartão na ${LOJA.retirada ? "entrega ou retirada" : "entrega"}</div>
                 <div class="chips" id="chips"></div>
-                <p class="produto-descricao">${esc(p.descricao)}</p>
+                ${p.descricao ? `<p class="produto-descricao">${esc(p.descricao)}</p>` : ""}
                 <div id="opcoes"></div>
                 <div class="sanfona">
-                    <details open><summary>Ingredientes e alérgenos</summary><div class="texto">${esc(p.ingredientes)}
-${p.alergenos.length ? `<span class="alergenos">ALÉRGICOS: contém ${esc(p.alergenos.join(", "))}.</span>` : ""}</div></details>
-                    <details><summary>Conservação e validade</summary><div class="texto">${esc(p.conservacao)}.${p.validadeDias ? `\nConsumir em até ${p.validadeDias} dias.` : ""}</div></details>
-                    <details><summary>Entrega e retirada</summary><div class="texto">Retire sem custo ou receba em casa: a taxa depende da distância (a partir de ${moeda(LOJA.taxas[0][1])}).
-Pedido mínimo de ${moeda(LOJA.pedidoMinimo)}. Encomendas: agende a data e a hora no fim do pedido.</div></details>
+                    ${p.ingredientes || p.alergenos.length ? `<details open><summary>Ingredientes e alérgenos</summary><div class="texto">${esc(p.ingredientes)}
+${p.alergenos.length ? `<span class="alergenos">ALÉRGICOS: contém ${esc(p.alergenos.join(", "))}.</span>` : ""}</div></details>` : ""}
+                    ${p.conservacao || p.validadeDias ? `<details><summary>Conservação e validade</summary><div class="texto">${esc(p.conservacao)}${p.conservacao ? "." : ""}${p.validadeDias ? `\nConsumir em até ${p.validadeDias} dias.` : ""}</div></details>` : ""}
+                    <details${p.ingredientes || p.alergenos.length ? "" : " open"}><summary>${LOJA.retirada ? "Entrega e retirada" : "Entrega"}</summary><div class="texto">${LOJA.retirada ? "Retire sem custo ou receba em casa" : "Receba em casa"}: a taxa depende da distância (a partir de ${moeda(LOJA.taxas[0][1])}).
+Pedido mínimo de ${moeda(LOJA.pedidoMinimo)}.${PRODUTOS.some((x) => x.producao.tipo === "encomenda") ? " Encomendas: agende a data e a hora no fim do pedido." : ""}</div></details>
                 </div>
             </div>
         </article>
@@ -440,7 +440,7 @@ function telaFinalizar() {
     const dados = JSON.parse(sessionStorage.getItem("doce.dados") || "{}");
     const agenda = horariosPossiveis(itens);
     const estado = {
-        entrega: dados.entrega || "retirada",
+        entrega: LOJA.retirada ? (dados.entrega || "retirada") : "entrega",
         faixa: dados.faixa ?? "",
         pagamento: dados.pagamento || "pix",
         dia: agenda.dias.some((d) => d.id === dados.dia) ? dados.dia : (agenda.dias[0] || {}).id,
@@ -459,16 +459,16 @@ function telaFinalizar() {
                     <div class="campo"><label for="nome">Nome</label><input id="nome" autocomplete="name" value="${esc(dados.nome || "")}" /></div>
                     <div class="campo"><label for="whats">WhatsApp</label><input id="whats" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" value="${esc(dados.whats || "")}" /></div>
                 </div>
-                <div class="etapa-form"><h2><span>02</span> Retirada ou entrega</h2>
+                <div class="etapa-form"><h2><span>02</span> ${LOJA.retirada ? "Retirada ou entrega" : "Entrega"}</h2>
                     <div class="escolhas">
-                        <label class="escolha"><input type="radio" name="entrega" value="retirada" ${estado.entrega === "retirada" ? "checked" : ""} /><span><b>Retirar na loja</b><small>Sem custo. Avisamos quando estiver pronto.</small></span></label>
+                        ${LOJA.retirada ? "" : "<!--"}<label class="escolha"><input type="radio" name="entrega" value="retirada" ${estado.entrega === "retirada" ? "checked" : ""} /><span><b>Retirar na loja</b><small>Sem custo. Avisamos quando estiver pronto.</small></span></label>${LOJA.retirada ? "" : "-->"}
                         <label class="escolha"><input type="radio" name="entrega" value="entrega" ${estado.entrega === "entrega" ? "checked" : ""} /><span><b>Receber em casa</b><small>Taxa pela distância, a partir de ${moeda(LOJA.taxas[0][1])}.</small></span></label>
                     </div>
                     ${estado.entrega === "entrega" ? `<br>
                     <div class="campo"><label for="endereco">Endereço</label><textarea id="endereco" autocomplete="street-address" placeholder="Rua, número, complemento, bairro e ponto de referência">${esc(dados.endereco || "")}</textarea></div>
                     <div class="campo"><label for="faixa">Distância até a loja</label>
                         <select id="faixa"><option value="">Escolha a distância</option>${LOJA.taxas.map((f, k) => `<option value="${k}" ${String(estado.faixa) === String(k) ? "selected" : ""}>${faixaTexto(f, k)}</option>`).join("")}</select>
-                        <small class="ajuda">No cardápio oficial a taxa sai sozinha pelo endereço. Aqui você escolhe a faixa.</small></div>` : ""}
+                        <small class="ajuda">No cardápio oficial a taxa sai pelo bairro. Aqui você escolhe a faixa.</small></div>` : ""}
                 </div>
                 <div class="etapa-form"><h2><span>03</span> Quando</h2>
                     ${agenda.horas ? `<p class="nota" style="margin:0 0 14px">Seu pedido tem encomenda: a primeira data possível respeita ${textoAntecedencia(agenda.horas)} de antecedência.</p>` : ""}
@@ -590,7 +590,7 @@ function telaPedido() {
         <h1>Pedido recebido</h1>
         <div class="numero">Nº ${esc(p.numero)} · ${p.tipo === "encomenda" ? "Encomenda" : "Pronta-entrega"}</div>
         <p>Agora é só enviar o pedido no WhatsApp. A gente confere, confirma o horário${p.tipo === "encomenda" ? " e o sinal" : ""} e responde por lá.</p>
-        <div class="passos" style="grid-template-columns:repeat(5,1fr)"><span class="feito">Recebido</span><span>Confirmado</span><span>Em produção</span><span>Pronto</span><span>Entregue</span></div>
+        <div class="passos" style="grid-template-columns:repeat(5,1fr)">${(p.tipo === "encomenda" ? ["Recebido", "Confirmado", "Em produção", "Pronto", "Entregue"] : ["Recebido", "Aceito", "Em preparo", "Saiu para entrega", "Entregue"]).map((s, k) => `<span${k ? "" : ' class="feito"'}>${s}</span>`).join("")}</div>
         <a class="botao largo" target="_blank" rel="noopener" href="${linkWhats(texto)}" style="background:#1F8F4E;border-color:#1F8F4E">
             <span style="display:inline-flex;width:18px;height:18px">${iconeWhats.replace("<svg", '<svg style="fill:#fff;width:18px;height:18px"')}</span> Enviar no WhatsApp
         </a>
@@ -615,6 +615,11 @@ document.querySelectorAll("[data-loja-nome]").forEach((el) => { el.textContent =
 document.querySelectorAll("[data-loja-sub]").forEach((el) => { el.textContent = LOJA.sub; });
 $("faixaStatus").textContent = situacaoLoja().texto;
 $("faixaMinimo").textContent = `Pedido mínimo ${moeda(LOJA.pedidoMinimo)}`;
+$("faixaEntrega").textContent = LOJA.retirada ? "Entrega ou retirada" : "Delivery";
+$("rodapeEntrega").textContent = LOJA.retirada
+    ? "Retirada sem custo ou entrega com taxa pela distância."
+    : `Entrega com taxa pela distância, a partir de ${moeda(LOJA.taxas[0][1])}. Pedido mínimo de ${moeda(LOJA.pedidoMinimo)}.`;
+$("rodapePagamento").textContent = `Pix, dinheiro ou cartão na ${LOJA.retirada ? "entrega ou na retirada" : "entrega"}.`;
 $("menuDesktop").innerHTML = CATEGORIAS.slice(0, 3).map((c) => `<a href="#/c/${c.id}">${esc(c.nome.split(" ")[0])}</a>`).join("");
 $("menuLista").innerHTML = CATEGORIAS.map((c) => `<a href="#/c/${c.id}" data-fechar>${esc(c.nome)} <small>${PRODUTOS.filter((p) => p.categoria === c.id).length}</small></a>`).join("")
     + `<span class="sobretitulo">Atalhos</span><a class="menor" href="#/c/todos" data-fechar>Cardápio inteiro</a><a class="menor" href="#/sacola" data-fechar>Carrinho</a>`;
